@@ -5,8 +5,7 @@ A native mobile application built with Flutter for AI-powered facial recognition
 ## Features
 
 - **AI-Powered Face Recognition**: Advanced facial recognition for accurate attendance
-- **Real-time Camera**: Live camera feed for capturing student attendance
-- **Video Upload**: Upload pre-recorded videos for batch processing
+- **Photo Capture**: Take photos for processing student attendance
 - **Attendance Records**: View and manage historical attendance data
 - **Beautiful UI**: Modern, responsive design matching the original web app
 - **Cross-Platform**: Runs on both Android and iOS
@@ -74,8 +73,8 @@ flutter_app/
 ## Dependencies
 
 - **go_router**: Navigation and routing
-- **camera**: Camera access and video recording
-- **image_picker**: Pick videos from gallery
+- **camera**: Camera access and photo capture
+- **image_picker**: Pick photos from gallery
 - **provider**: State management
 - **shared_preferences**: Local storage
 - **http**: API communication

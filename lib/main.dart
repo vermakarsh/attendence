@@ -8,7 +8,6 @@ import 'pages/results_page.dart';
 import 'pages/records_page.dart';
 import 'pages/show_records_page.dart';
 import 'pages/profile_page.dart';
-import 'pages/upload_page.dart';
 
 void main() {
   runApp(const FaceMarkApp());
@@ -46,10 +45,6 @@ final GoRouter _router = GoRouter(
     GoRoute(
       path: '/camera',
       builder: (context, state) => const CameraPage(),
-    ),
-    GoRoute(
-      path: '/upload',
-      builder: (context, state) => const UploadPage(),
     ),
     GoRoute(
       path: '/processing',

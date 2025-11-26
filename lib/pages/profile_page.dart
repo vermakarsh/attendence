@@ -1,318 +1,433 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../components/top_bar.dart';
-import '../components/bottom_nav.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
   @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  bool _isDarkMode = false;
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark || _isDarkMode;
+    final screenWidth = MediaQuery.of(context).size.width;
+    
+    // Responsive values
+    final isTablet = screenWidth >= 768;
+    final isDesktop = screenWidth >= 1024;
+    final horizontalPadding = isDesktop ? 48.0 : (isTablet ? 32.0 : 24.0);
+    final verticalPadding = isTablet ? 48.0 : 32.0;
+    final maxWidth = isDesktop ? 600.0 : double.infinity;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F4F8),
+      backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF5F5F5),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A192F),
+        backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Profile',
           style: TextStyle(
-            fontSize: 18,
+            fontSize: isTablet ? 24 : 20,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: isDark ? Colors.white : Colors.black,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(
+            Icons.arrow_back, 
+            color: isDark ? Colors.white : Colors.black,
+          ),
           onPressed: () => context.pop(),
         ),
       ),
       body: Container(
-        color: const Color(0xFFF0F4F8),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              // Profile Header
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFD9DCE3), width: 1),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 2,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
+        color: isDark ? const Color(0xFF121212) : const Color(0xFFF5F5F5),
+        child: Center(
+          child: Container(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPadding, 
+                vertical: verticalPadding,
+              ),
+              child: Column(
+                children: [
+                  // Profile Avatar and Info
+                  Column(
                     children: [
-                      const Text(
-                        'Teacher Name',
+                      Container(
+                        width: 120,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF2D2D2D) : const Color(0xFFE8D5B7),
+                          borderRadius: BorderRadius.circular(60),
+                          border: isDark ? Border.all(color: const Color(0xFF404040), width: 2) : null,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(60),
+                          child: Image.asset(
+                            'assets/teacher_avatar.png',
+                            width: 120,
+                            height: 120,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                width: 120,
+                                height: 120,
+                                decoration: BoxDecoration(
+                                  color: isDark ? const Color(0xFF2D2D2D) : const Color(0xFFE8D5B7),
+                                  borderRadius: BorderRadius.circular(60),
+                                ),
+                                child: Icon(
+                                  Icons.person,
+                                  size: 60,
+                                  color: isDark ? const Color(0xFF888888) : const Color(0xFF8B7355),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: isTablet ? 32 : 24),
+                      Text(
+                        'Eleanor Vance',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: isTablet ? 32 : 28,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2B3544),
+                          color: isDark ? Colors.white : Colors.black,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'teacher@school.com',
+                      SizedBox(height: isTablet ? 12 : 8),
+                      Text(
+                        'eleanor.vance@school.edu',
                         style: TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF7D8897),
+                          fontSize: isTablet ? 18 : 16,
+                          color: isDark ? const Color(0xFFBBBBBB) : const Color(0xFF666666),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _StatItem(label: 'Classes', value: '3'),
-                          _StatItem(label: 'Students', value: '120'),
-                          _StatItem(label: 'Sessions', value: '45'),
-                        ],
                       ),
                     ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
+                  SizedBox(height: isTablet ? 64 : 48),
 
-              // Profile Actions
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFD9DCE3), width: 1),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 2,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.edit, color: Color(0xFF0A192F)),
-                      title: const Text(
-                        'Edit Profile',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Color(0xFF2B3544),
-                        ),
+                  // Menu Items
+                  Column(
+                    children: [
+                      _ProfileMenuItem(
+                        icon: Icons.person_outline,
+                        iconColor: const Color(0xFFFF8A65),
+                        iconBgColor: isDark ? const Color(0xFF2D1B16) : const Color(0xFFFFE4DD),
+                        title: 'Edit Profile',
+                        onTap: () => _showEditProfileDialog(context),
                       ),
-                      trailing: const Icon(Icons.chevron_right, color: Color(0xFF7D8897)),
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('Edit Profile'),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TextField(
-                                  decoration: const InputDecoration(
-                                    labelText: 'Name',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  controller: TextEditingController(text: 'Teacher Name'),
-                                ),
-                                const SizedBox(height: 16),
-                                TextField(
-                                  decoration: const InputDecoration(
-                                    labelText: 'Email',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  controller: TextEditingController(text: 'teacher@school.com'),
-                                ),
-                              ],
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text('Cancel'),
-                              ),
-                              ElevatedButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Profile updated successfully!')),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0A192F),
-                                ),
-                                child: const Text('Save'),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(height: 1, color: Color(0xFFD9DCE3)),
-                    ListTile(
-                      leading: const Icon(Icons.lock, color: Color(0xFF0A192F)),
-                      title: const Text(
-                        'Change Password',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Color(0xFF2B3544),
-                        ),
+                      SizedBox(height: isTablet ? 20 : 16),
+                      _ProfileMenuItem(
+                        icon: Icons.lock_outline,
+                        iconColor: const Color(0xFFFF8A65),
+                        iconBgColor: isDark ? const Color(0xFF2D1B16) : const Color(0xFFFFE4DD),
+                        title: 'Change Password',
+                        onTap: () => _showChangePasswordDialog(context),
                       ),
-                      trailing: const Icon(Icons.chevron_right, color: Color(0xFF7D8897)),
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('Change Password'),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TextField(
-                                  decoration: const InputDecoration(
-                                    labelText: 'Current Password',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  obscureText: true,
-                                ),
-                                const SizedBox(height: 16),
-                                TextField(
-                                  decoration: const InputDecoration(
-                                    labelText: 'New Password',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  obscureText: true,
-                                ),
-                                const SizedBox(height: 16),
-                                TextField(
-                                  decoration: const InputDecoration(
-                                    labelText: 'Confirm New Password',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                  obscureText: true,
-                                ),
-                              ],
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text('Cancel'),
-                              ),
-                              ElevatedButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Password changed successfully!')),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0A192F),
-                                ),
-                                child: const Text('Change'),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Logout Button
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: const Text('Logout'),
-                        content: const Text('Are you sure you want to logout?'),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('Cancel'),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              context.go('/login');
-                            },
-                            child: const Text(
-                              'Logout',
-                              style: TextStyle(color: Color(0xFFE84545)),
-                            ),
-                          ),
-                        ],
+                      SizedBox(height: isTablet ? 20 : 16),
+                      _ProfileMenuItem(
+                        icon: Icons.settings_outlined,
+                        iconColor: const Color(0xFFFF8A65),
+                        iconBgColor: isDark ? const Color(0xFF2D1B16) : const Color(0xFFFFE4DD),
+                        title: 'Settings',
+                        onTap: () => _showSettingsDialog(context),
                       ),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFE84545),
-                    side: const BorderSide(
-                      color: Color(0xFFE84545),
-                      width: 2,
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                      SizedBox(height: isTablet ? 40 : 32),
+                      _ProfileMenuItem(
+                        icon: Icons.logout,
+                        iconColor: const Color(0xFFFF5252),
+                        iconBgColor: isDark ? const Color(0xFF2D1616) : const Color(0xFFFFEBEE),
+                        title: 'Logout',
+                        onTap: () => _showLogoutDialog(context),
+                      ),
+                    ],
                   ),
-                  child: const Text(
-                    'Logout',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFFE84545),
-                    ),
-                  ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  void _showEditProfileDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Edit Profile',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              decoration: const InputDecoration(
+                labelText: 'Name',
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+              controller: TextEditingController(text: 'Eleanor Vance'),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+              controller: TextEditingController(text: 'eleanor.vance@school.edu'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Profile updated successfully!'),
+                  backgroundColor: Colors.green,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF8A65),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text(
+              'Save',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showChangePasswordDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Change Password',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              decoration: const InputDecoration(
+                labelText: 'Current Password',
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+              obscureText: true,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              decoration: const InputDecoration(
+                labelText: 'New Password',
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+              obscureText: true,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              decoration: const InputDecoration(
+                labelText: 'Confirm New Password',
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+              obscureText: true,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Password changed successfully!'),
+                  backgroundColor: Colors.green,
+                ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF8A65),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text(
+              'Change',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showSettingsDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Settings',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.notifications_outlined),
+              title: Text('Notifications'),
+              trailing: Switch(value: true, onChanged: null),
+            ),
+            ListTile(
+              leading: Icon(Icons.dark_mode_outlined),
+              title: Text('Dark Mode'),
+              trailing: Switch(value: false, onChanged: null),
+            ),
+            ListTile(
+              leading: Icon(Icons.language_outlined),
+              title: Text('Language'),
+              trailing: Text('English'),
+            ),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF8A65),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text(
+              'Done',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Logout',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        content: const Text('Are you sure you want to logout?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              context.go('/login');
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF5252),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            child: const Text(
+              'Logout',
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _StatItem extends StatelessWidget {
-  final String label;
-  final String value;
+class _ProfileMenuItem extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBgColor;
+  final String title;
+  final VoidCallback onTap;
 
-  const _StatItem({
-    required this.label,
-    required this.value,
+  const _ProfileMenuItem({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBgColor,
+    required this.title,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF0A192F),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        leading: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: iconBgColor,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            icon,
+            color: iconColor,
+            size: 24,
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          label,
+        title: Text(
+          title,
           style: const TextStyle(
-            fontSize: 12,
-            color: Color(0xFF7D8897),
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
           ),
         ),
-      ],
+        trailing: const Icon(
+          Icons.chevron_right,
+          color: Color(0xFF666666),
+          size: 24,
+        ),
+        onTap: onTap,
+      ),
     );
   }
 }

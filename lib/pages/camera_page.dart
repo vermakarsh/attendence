@@ -23,12 +23,15 @@ class _CameraPageState extends State<CameraPage> {
   String? _lectureNumber;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
+  String? _selectedSemester;
+  String? _selectedBranch;
+  String? _selectedSection;
+  String? _selectedSubSection;
   final _subjectNameController = TextEditingController();
   final _lectureNumberController = TextEditingController();
 
-  // Video recording
-  String? _recordedVideoPath;
-  bool _isRecording = false;
+  // Photo capture
+  String? _capturedPhotoPath;
 
   @override
   void initState() {
@@ -40,9 +43,13 @@ class _CameraPageState extends State<CameraPage> {
   void _proceedToCamera() {
     if (_subjectName == null || _subjectName!.isEmpty || 
         _lectureNumber == null || _lectureNumber!.isEmpty ||
-        _selectedDate == null || _selectedTime == null) {
+        _selectedDate == null || _selectedTime == null ||
+        _selectedSemester == null || _selectedSemester!.isEmpty ||
+        (_needsBranchSelection() && (_selectedBranch == null || _selectedBranch!.isEmpty)) ||
+        (_needsSectionSelection() && (_selectedSection == null || _selectedSection!.isEmpty)) ||
+        (_selectedSection != null && _selectedSubSection == null)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill all fields')),
+        const SnackBar(content: Text('Please fill all required fields')),
       );
       return;
     }
@@ -50,6 +57,28 @@ class _CameraPageState extends State<CameraPage> {
       _showLectureForm = false;
     });
     _initializeCamera();
+  }
+
+  bool _needsBranchSelection() {
+    if (_selectedSemester == null) return false;
+    int semesterNum = int.tryParse(_selectedSemester!.split(' ')[1]) ?? 0;
+    return semesterNum >= 3;
+  }
+
+  bool _needsSectionSelection() {
+    if (_selectedSemester == null) return false;
+    int semesterNum = int.tryParse(_selectedSemester!.split(' ')[1]) ?? 0;
+    return semesterNum <= 2;
+  }
+
+  List<String> _getSubSections() {
+    if (_selectedSection == null) return [];
+    if (_selectedSection == 'Q') {
+      return ['Q1', 'Q2', 'Q3', 'Q4'];
+    } else if (_selectedSection == 'P') {
+      return ['P1', 'P2', 'P3', 'P4'];
+    }
+    return [];
   }
 
   Future<void> _initializeCamera() async {
@@ -60,9 +89,8 @@ class _CameraPageState extends State<CameraPage> {
       _controller = CameraController(
         cameras.first,
         ResolutionPreset.high, // Use high resolution for better quality
-        enableAudio: true, // Enable audio for video recording
+        enableAudio: false, // Disable audio since we only need photos
         imageFormatGroup: ImageFormatGroup.jpeg, // Specify JPEG format
-        fps: 60, // Set frame rate to 60 FPS
       );
 
       await _controller!.initialize();
@@ -96,88 +124,58 @@ class _CameraPageState extends State<CameraPage> {
     super.deactivate();
   }
 
-  Future<void> _toggleVideoRecording() async {
+
+  Future<void> _capturePhoto() async {
     if (_controller == null || !_controller!.value.isInitialized) return;
 
-    if (_isRecording) {
-      // Stop recording
+    try {
+      final XFile photoFile = await _controller!.takePicture();
+      
+      final directory = await getTemporaryDirectory();
+      final path = '${directory.path}/attendance_photo_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      
+      // Copy file to permanent location
+      await File(photoFile.path).copy(path);
+      
+      // Delete original temp file
       try {
-        final XFile videoFile = await _controller!.stopVideoRecording();
-        
-        final directory = await getTemporaryDirectory();
-        final path = '${directory.path}/attendance_${DateTime.now().millisecondsSinceEpoch}.mp4';
-        
-        // Copy file to permanent location
-        await File(videoFile.path).copy(path);
-        
-        // Delete original temp file
-        try {
-          await File(videoFile.path).delete();
-        } catch (e) {
-          debugPrint('Error deleting temp file: $e');
-        }
-        
-        setState(() {
-          _recordedVideoPath = path;
-          _isRecording = false;
-        });
-        
-        // Show submit dialog
-        _showSubmitDialog();
+        await File(photoFile.path).delete();
       } catch (e) {
-        debugPrint('Error stopping video: $e');
-        setState(() {
-          _isRecording = false;
-        });
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error stopping video: $e')),
-          );
-        }
+        debugPrint('Error deleting temp file: $e');
       }
-    } else {
-      // Start recording
-      try {
-        setState(() {
-          _isRecording = true;
-        });
-        
-        // Check if already recording
-        if (_controller!.value.isRecordingVideo) {
-          await _controller!.stopVideoRecording();
-        }
-        
-        // Start recording video
-        await _controller!.startVideoRecording();
-      } catch (e) {
-        debugPrint('Error starting video: $e');
-        setState(() {
-          _isRecording = false;
-        });
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error starting video: $e')),
-          );
-        }
+      
+      setState(() {
+        _capturedPhotoPath = path;
+      });
+      
+      // Show photo captured dialog
+      _showPhotoSubmitDialog();
+    } catch (e) {
+      debugPrint('Error capturing photo: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error capturing photo: $e')),
+        );
       }
     }
   }
 
-  void _showSubmitDialog() {
+
+  void _showPhotoSubmitDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
-          'Video Recorded!',
+          'Photo Captured!',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Color(0xFF2B3544),
           ),
         ),
         content: const Text(
-          'Your attendance video has been recorded. Ready to submit for processing?',
-          style: const TextStyle(color: Color(0xFF7D8897)),
+          'Your attendance photo has been captured. Ready to submit for processing?',
+          style: TextStyle(color: Color(0xFF7D8897)),
         ),
         actions: [
           TextButton(
@@ -202,7 +200,7 @@ class _CameraPageState extends State<CameraPage> {
   }
 
   void _attemptSubmit() {
-    if (_recordedVideoPath == null) {
+    if (_capturedPhotoPath == null) {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -212,7 +210,7 @@ class _CameraPageState extends State<CameraPage> {
               Icon(Icons.warning, color: Color(0xFFFFC107)),
               SizedBox(width: 8),
               Text(
-                'No Video Recorded',
+                'No Photo Captured',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF2B3544),
@@ -221,7 +219,7 @@ class _CameraPageState extends State<CameraPage> {
             ],
           ),
           content: const Text(
-            'Please record a video before submitting for processing.',
+            'Please capture a photo before submitting for processing.',
             style: TextStyle(color: Color(0xFF7D8897)),
           ),
           actions: [
@@ -234,49 +232,8 @@ class _CameraPageState extends State<CameraPage> {
       );
       return;
     }
+    
     context.push('/processing');
-  }
-
-  void _attemptSubmitOld() {
-    final remaining = 0;
-    if (remaining > 0) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Row(
-            children: [
-              Icon(Icons.warning_amber_rounded, color: Color(0xFFE84545)),
-              SizedBox(width: 8),
-              Text(
-                'Incomplete',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2B3544),
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            'Please record the remaining $remaining video${remaining > 1 ? 's' : ''} before submitting for processing.',
-            style: const TextStyle(color: Color(0xFF7D8897)),
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0A192F),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              child: const Text('Continue Capturing'),
-            ),
-          ],
-        ),
-      );
-    } else {
-      context.push('/processing');
-    }
   }
 
   @override
@@ -503,6 +460,343 @@ class _CameraPageState extends State<CameraPage> {
                     ),
                     const SizedBox(height: 24),
 
+                    // Semester Selection
+                    const Text(
+                      'Semester',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2B3544),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF7F9FB),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFFD9DCE3),
+                          width: 1,
+                        ),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _selectedSemester,
+                          hint: const Row(
+                            children: [
+                              Icon(
+                                Icons.school,
+                                color: Color(0xFF0A192F),
+                                size: 20,
+                              ),
+                              SizedBox(width: 12),
+                              Text(
+                                'Select Semester',
+                                style: TextStyle(
+                                  color: Color(0xFF7D8897),
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                          icon: const Icon(
+                            Icons.arrow_drop_down,
+                            color: Color(0xFF7D8897),
+                          ),
+                          isExpanded: true,
+                          items: List.generate(8, (index) => 'Semester ${index + 1}')
+                              .map((semester) {
+                            return DropdownMenuItem<String>(
+                              value: semester,
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.school,
+                                    color: Color(0xFF0A192F),
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    semester,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      color: Color(0xFF2B3544),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedSemester = value;
+                              // Reset branch selection when semester changes
+                              if (!_needsBranchSelection()) {
+                                _selectedBranch = null;
+                              }
+                              // Reset section selection when semester changes
+                              if (!_needsSectionSelection()) {
+                                _selectedSection = null;
+                                _selectedSubSection = null;
+                              }
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Section Selection (only for semesters 1-2)
+                    if (_needsSectionSelection()) ...[
+                      const Text(
+                        'Section',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF2B3544),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7F9FB),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFD9DCE3),
+                            width: 1,
+                          ),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _selectedSection,
+                            hint: const Row(
+                              children: [
+                                Icon(
+                                  Icons.group,
+                                  color: Color(0xFF0A192F),
+                                  size: 20,
+                                ),
+                                SizedBox(width: 12),
+                                Text(
+                                  'Select Section',
+                                  style: TextStyle(
+                                    color: Color(0xFF7D8897),
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            icon: const Icon(
+                              Icons.arrow_drop_down,
+                              color: Color(0xFF7D8897),
+                            ),
+                            isExpanded: true,
+                            items: ['Q', 'P'].map((section) {
+                              return DropdownMenuItem<String>(
+                                value: section,
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.group,
+                                      color: Color(0xFF0A192F),
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text(
+                                      'Section $section',
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        color: Color(0xFF2B3544),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedSection = value;
+                                _selectedSubSection = null; // Reset subsection
+                              });
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    // Subsection Selection (Q1-Q4 or P1-P4)
+                    if (_selectedSection != null) ...[
+                      const Text(
+                        'Subsection',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF2B3544),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7F9FB),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFD9DCE3),
+                            width: 1,
+                          ),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _selectedSubSection,
+                            hint: Row(
+                              children: [
+                                const Icon(
+                                  Icons.category,
+                                  color: Color(0xFF0A192F),
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  'Select ${_selectedSection} Subsection',
+                                  style: const TextStyle(
+                                    color: Color(0xFF7D8897),
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            icon: const Icon(
+                              Icons.arrow_drop_down,
+                              color: Color(0xFF7D8897),
+                            ),
+                            isExpanded: true,
+                            items: _getSubSections().map((subsection) {
+                              return DropdownMenuItem<String>(
+                                value: subsection,
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.category,
+                                      color: Color(0xFF0A192F),
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text(
+                                      subsection,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        color: Color(0xFF2B3544),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedSubSection = value;
+                              });
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    // Branch Selection (only for semesters 3-8)
+                    if (_needsBranchSelection()) ...[
+                      const Text(
+                        'Branch',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF2B3544),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7F9FB),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFD9DCE3),
+                            width: 1,
+                          ),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _selectedBranch,
+                            hint: const Row(
+                              children: [
+                                Icon(
+                                  Icons.account_tree,
+                                  color: Color(0xFF0A192F),
+                                  size: 20,
+                                ),
+                                SizedBox(width: 12),
+                                Text(
+                                  'Select Branch',
+                                  style: TextStyle(
+                                    color: Color(0xFF7D8897),
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            icon: const Icon(
+                              Icons.arrow_drop_down,
+                              color: Color(0xFF7D8897),
+                            ),
+                            isExpanded: true,
+                            items: [
+                              'Computer Science Engineering',
+                              'Information Technology',
+                              'Electronics & Communication',
+                              'Electrical Engineering',
+                              'Mechanical Engineering',
+                              'Civil Engineering',
+                              'Chemical Engineering',
+                              'Biotechnology',
+                            ].map((branch) {
+                              return DropdownMenuItem<String>(
+                                value: branch,
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.account_tree,
+                                      color: Color(0xFF0A192F),
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        branch,
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          color: Color(0xFF2B3544),
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedBranch = value;
+                              });
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
                     // Date Selection
                     const Text(
                       'Lecture Date',
@@ -658,51 +952,62 @@ class _CameraPageState extends State<CameraPage> {
             const SizedBox(height: 32),
 
             // Action Buttons
-            Row(
+            Column(
               children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      _proceedToCamera();
-                    },
-                    icon: const Icon(Icons.videocam, size: 20),
-                    label: const Text('Record Videos'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF1A4FB8),
-                      side: const BorderSide(color: Color(0xFF1A4FB8), width: 2),
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                
+                // Photo Capture Row
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          _proceedToCamera();
+                        },
+                        icon: const Icon(Icons.camera_alt, size: 20),
+                        label: const Text('Take Pictures'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF4CAF50),
+                          side: const BorderSide(color: Color(0xFF4CAF50), width: 2),
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      if (_subjectName == null || _subjectName!.isEmpty ||
-                          _lectureNumber == null || _lectureNumber!.isEmpty ||
-                          _selectedDate == null || _selectedTime == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Please fill all fields')),
-                        );
-                        return;
-                      }
-                      context.push('/upload');
-                    },
-                    icon: const Icon(Icons.upload, size: 20),
-                    label: const Text('Upload Videos'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0A192F),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          if (_subjectName == null || _subjectName!.isEmpty ||
+                              _lectureNumber == null || _lectureNumber!.isEmpty ||
+                              _selectedDate == null || _selectedTime == null ||
+                              _selectedSemester == null || _selectedSemester!.isEmpty ||
+                              (_needsBranchSelection() && (_selectedBranch == null || _selectedBranch!.isEmpty)) ||
+                              (_needsSectionSelection() && (_selectedSection == null || _selectedSection!.isEmpty)) ||
+                              (_selectedSection != null && _selectedSubSection == null)) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Please fill all required fields')),
+                            );
+                            return;
+                          }
+                          // Navigate to upload page for pictures
+                          context.push('/upload?type=photo');
+                        },
+                        icon: const Icon(Icons.photo_library, size: 20),
+                        label: const Text('Upload Pictures'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF4CAF50),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 2,
+                        ),
                       ),
-                      elevation: 2,
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),
@@ -743,7 +1048,7 @@ class _CameraPageState extends State<CameraPage> {
                 ),
         ),
 
-        // Video Recording Indicator at Top
+        // Photo Status Indicator at Top
         Positioned(
           top: 60,
           left: 0,
@@ -755,13 +1060,8 @@ class _CameraPageState extends State<CameraPage> {
                 vertical: 10,
               ),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: _isRecording
-                      ? [const Color(0xFFE84545), const Color(0xFFC62828)]
-                      : _recordedVideoPath != null
-                      ? [const Color(0xFF4CAF50), const Color(0xFF388E3C)]
-                      : [const Color(0xFF0A192F), const Color(0xFF1E3A5F)],
-                ),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF4CAF50), Color(0xFF2E7D32)]),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
@@ -774,21 +1074,17 @@ class _CameraPageState extends State<CameraPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    _isRecording
-                        ? Icons.fiber_manual_record
-                        : _recordedVideoPath != null
+                    _capturedPhotoPath != null
                         ? Icons.check_circle
-                        : Icons.videocam,
+                        : Icons.camera_alt,
                     color: Colors.white,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    _isRecording
-                        ? 'Recording...'
-                        : _recordedVideoPath != null
-                        ? 'Video Recorded'
-                        : 'Ready to Record',
+                    _capturedPhotoPath != null
+                        ? 'Photo Captured'
+                        : 'Photo Mode',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
@@ -853,11 +1149,9 @@ class _CameraPageState extends State<CameraPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _isRecording
-                      ? 'Tap to stop recording'
-                      : _recordedVideoPath != null
-                      ? 'Video recorded! Tap Submit to proceed'
-                      : 'Tap to start recording video',
+                  _capturedPhotoPath != null
+                      ? 'Photo captured! Tap Submit to proceed'
+                      : 'Tap to capture photo',
                   style: const TextStyle(
                     fontSize: 14,
                     color: Colors.white,
@@ -875,20 +1169,17 @@ class _CameraPageState extends State<CameraPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Record/Stop Video Button
+                    // Capture Photo Button
                     GestureDetector(
-                      onTap: _toggleVideoRecording,
+                      onTap: _capturePhoto,
                       child: Container(
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: _isRecording
-                                ? [const Color(0xFFE84545), const Color(0xFFC62828)]
-                                : _recordedVideoPath != null
+                            colors: _capturedPhotoPath != null
                                 ? [const Color(0xFF4CAF50), const Color(0xFF388E3C)]
-                                : [const Color(0xFF0A192F), const Color(0xFF1E3A5F)],
-                          ),
+                                : [const Color(0xFF4CAF50), const Color(0xFF2E7D32)]),
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: Colors.white,
@@ -896,12 +1187,7 @@ class _CameraPageState extends State<CameraPage> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: (_isRecording
-                                      ? const Color(0xFFE84545)
-                                      : _recordedVideoPath != null
-                                      ? const Color(0xFF4CAF50)
-                                      : const Color(0xFF0A192F))
-                                  .withOpacity(0.5),
+                              color: const Color(0xFF4CAF50).withOpacity(0.5),
                               blurRadius: 20,
                               offset: const Offset(0, 4),
                             ),
@@ -909,18 +1195,16 @@ class _CameraPageState extends State<CameraPage> {
                         ),
                         child: Center(
                           child: Icon(
-                            _isRecording
-                                ? Icons.stop
-                                : _recordedVideoPath != null
+                            _capturedPhotoPath != null
                                 ? Icons.check_circle
-                                : Icons.videocam,
+                                : Icons.camera_alt,
                                   size: 40,
                                   color: Colors.white,
                                 ),
                         ),
                       ),
                     ),
-                    if (_recordedVideoPath != null) ...[
+                    if (_capturedPhotoPath != null) ...[
                       const SizedBox(width: 24),
                       // Submit Button
                       GestureDetector(

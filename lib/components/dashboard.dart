@@ -101,10 +101,10 @@ class _DashboardState extends State<Dashboard> {
             
             // Action Cards
             _ActionCard(
-              icon: Icons.videocam,
-              title: 'Record Attendance',
-              description: 'Start camera to capture students',
-              gradientColors: const [Color(0xFF0A192F), Color(0xFF1E3A5F)],
+              icon: Icons.camera_alt,
+              title: 'Take Pictures',
+              description: 'Capture photos for attendance',
+              gradientColors: const [Color(0xFF4CAF50), Color(0xFF45A049)],
               onTap: () => context.push('/camera'),
             ),
             
