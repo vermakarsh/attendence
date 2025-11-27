@@ -33,21 +33,27 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isTablet = screenWidth > 600;
+    final isDesktop = screenWidth > 900;
+    
     return Scaffold(
       backgroundColor: const Color(0xFFF0F4F8),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(isDesktop ? 48 : isTablet ? 32 : 24),
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 440),
+              constraints: BoxConstraints(
+                maxWidth: isDesktop ? 500 : isTablet ? 450 : double.infinity,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // Logo Section
                   Container(
-                    width: 120,
-                    height: 120,
+                    width: isDesktop ? 140 : isTablet ? 130 : 120,
+                    height: isDesktop ? 140 : isTablet ? 130 : 120,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
@@ -63,27 +69,27 @@ class _LoginPageState extends State<LoginPage> {
                     child: ClipOval(
                       child: Image.asset(
                         'assets/logo.png',
-                        width: 104,
-                        height: 104,
+                        width: isDesktop ? 124 : isTablet ? 114 : 104,
+                        height: isDesktop ? 124 : isTablet ? 114 : 104,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           print('Error loading image: $error');
-                          return const Icon(
+                          return Icon(
                             Icons.image,
-                            size: 60,
-                            color: Color(0xFF0A192F),
+                            size: isDesktop ? 70 : isTablet ? 65 : 60,
+                            color: const Color(0xFF0A192F),
                           );
                         },
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: isDesktop ? 40 : isTablet ? 36 : 32),
 
                   // Login Form Card
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(isDesktop ? 24 : 20),
                       border: Border.all(color: const Color(0xFFD9DCE3), width: 1),
                       boxShadow: [
                         BoxShadow(
@@ -94,95 +100,95 @@ class _LoginPageState extends State<LoginPage> {
                       ],
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(32),
+                      padding: EdgeInsets.all(isDesktop ? 40 : isTablet ? 36 : 32),
                       child: Form(
                         key: _formKey,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
+                            Text(
                               'Welcome Back',
                               style: TextStyle(
-                                fontSize: 24,
+                                fontSize: isDesktop ? 28 : isTablet ? 26 : 24,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2B3544),
+                                color: const Color(0xFF2B3544),
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            const Text(
+                            SizedBox(height: isTablet ? 12 : 8),
+                            Text(
                               'Sign in to continue to your account',
                               style: TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF7D8897),
+                                fontSize: isDesktop ? 16 : isTablet ? 15 : 14,
+                                color: const Color(0xFF7D8897),
                               ),
                             ),
-                            const SizedBox(height: 32),
+                            SizedBox(height: isDesktop ? 40 : isTablet ? 36 : 32),
                             
                             // Email Field
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Email Address',
                                   style: TextStyle(
-                                    fontSize: 14,
+                                    fontSize: isDesktop ? 16 : isTablet ? 15 : 14,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF2B3544),
+                                    color: const Color(0xFF2B3544),
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                SizedBox(height: isTablet ? 12 : 8),
                                 TextFormField(
                                   controller: _emailController,
                                   decoration: InputDecoration(
                                     hintText: 'Enter your email',
-                                    hintStyle: const TextStyle(
-                                      color: Color(0xFF7D8897),
-                                      fontSize: 14,
+                                    hintStyle: TextStyle(
+                                      color: const Color(0xFF7D8897),
+                                      fontSize: isDesktop ? 16 : isTablet ? 15 : 14,
                                     ),
-                                    prefixIcon: const Icon(
+                                    prefixIcon: Icon(
                                       Icons.email_outlined,
-                                      color: Color(0xFF0A192F),
-                                      size: 20,
+                                      color: const Color(0xFF0A192F),
+                                      size: isDesktop ? 24 : isTablet ? 22 : 20,
                                     ),
                                     filled: true,
                                     fillColor: const Color(0xFFF0F4F8),
                                     border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                       borderSide: const BorderSide(
                                         color: Color(0xFFD9DCE3),
                                         width: 1,
                                       ),
                                     ),
                                     enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                       borderSide: const BorderSide(
                                         color: Color(0xFFD9DCE3),
                                         width: 1,
                                       ),
                                     ),
                                     focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                       borderSide: const BorderSide(
                                         color: Color(0xFF0A192F),
                                         width: 2,
                                       ),
                                     ),
                                     errorBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                       borderSide: const BorderSide(
                                         color: Color(0xFFE84545),
                                         width: 1,
                                       ),
                                     ),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 16,
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: isDesktop ? 20 : isTablet ? 18 : 16,
+                                      vertical: isDesktop ? 20 : isTablet ? 18 : 16,
                                     ),
                                   ),
                                   keyboardType: TextInputType.emailAddress,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    color: Color(0xFF2B3544),
+                                  style: TextStyle(
+                                    fontSize: isDesktop ? 17 : isTablet ? 16 : 15,
+                                    color: const Color(0xFF2B3544),
                                   ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
@@ -196,73 +202,73 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 20),
+                            SizedBox(height: isDesktop ? 28 : isTablet ? 24 : 20),
                             
                             // Password Field
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Password',
                                   style: TextStyle(
-                                    fontSize: 14,
+                                    fontSize: isDesktop ? 16 : isTablet ? 15 : 14,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF2B3544),
+                                    color: const Color(0xFF2B3544),
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                SizedBox(height: isTablet ? 12 : 8),
                                 TextFormField(
                                   controller: _passwordController,
                                   decoration: InputDecoration(
                                     hintText: 'Enter your password',
-                                    hintStyle: const TextStyle(
-                                      color: Color(0xFF7D8897),
-                                      fontSize: 14,
+                                    hintStyle: TextStyle(
+                                      color: const Color(0xFF7D8897),
+                                      fontSize: isDesktop ? 16 : isTablet ? 15 : 14,
                                     ),
-                                    prefixIcon: const Icon(
+                                    prefixIcon: Icon(
                                       Icons.lock_outline,
-                                      color: Color(0xFF0A192F),
-                                      size: 20,
+                                      color: const Color(0xFF0A192F),
+                                      size: isDesktop ? 24 : isTablet ? 22 : 20,
                                     ),
                                     filled: true,
                                     fillColor: const Color(0xFFF0F4F8),
                                     border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                       borderSide: const BorderSide(
                                         color: Color(0xFFD9DCE3),
                                         width: 1,
                                       ),
                                     ),
                                     enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                       borderSide: const BorderSide(
                                         color: Color(0xFFD9DCE3),
                                         width: 1,
                                       ),
                                     ),
                                     focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                       borderSide: const BorderSide(
                                         color: Color(0xFF0A192F),
                                         width: 2,
                                       ),
                                     ),
                                     errorBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                       borderSide: const BorderSide(
                                         color: Color(0xFFE84545),
                                         width: 1,
                                       ),
                                     ),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 16,
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: isDesktop ? 20 : isTablet ? 18 : 16,
+                                      vertical: isDesktop ? 20 : isTablet ? 18 : 16,
                                     ),
                                   ),
                                   obscureText: true,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    color: Color(0xFF2B3544),
+                                  style: TextStyle(
+                                    fontSize: isDesktop ? 17 : isTablet ? 16 : 15,
+                                    color: const Color(0xFF2B3544),
                                   ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
@@ -277,7 +283,7 @@ class _LoginPageState extends State<LoginPage> {
                               ],
                             ),
                             
-                            const SizedBox(height: 12),
+                            SizedBox(height: isTablet ? 16 : 12),
                             
                             // Forgot Password Link
                             Align(
@@ -288,17 +294,17 @@ class _LoginPageState extends State<LoginPage> {
                                   foregroundColor: const Color(0xFFFFC107),
                                   padding: EdgeInsets.zero,
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'Forgot Password?',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: isDesktop ? 15 : isTablet ? 14 : 13,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
                             ),
                             
-                            const SizedBox(height: 24),
+                            SizedBox(height: isDesktop ? 32 : isTablet ? 28 : 24),
                             
                             // Login Button
                             Container(
@@ -308,7 +314,7 @@ class _LoginPageState extends State<LoginPage> {
                                   begin: Alignment.centerLeft,
                                   end: Alignment.centerRight,
                                 ),
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                 boxShadow: [
                                   BoxShadow(
                                     color: const Color(0xFF0A192F).withOpacity(0.3),
@@ -323,25 +329,25 @@ class _LoginPageState extends State<LoginPage> {
                                 backgroundColor: Colors.transparent,
                                 foregroundColor: Colors.white,
                                 shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(vertical: 18),
+                                padding: EdgeInsets.symmetric(vertical: isDesktop ? 22 : isTablet ? 20 : 18),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(isDesktop ? 16 : isTablet ? 14 : 12),
                                 ),
                                 elevation: 0,
                               ),
                               child: _isLoading
-                                  ? const SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: CircularProgressIndicator(
+                                  ? SizedBox(
+                                      height: isDesktop ? 24 : isTablet ? 22 : 20,
+                                      width: isDesktop ? 24 : isTablet ? 22 : 20,
+                                      child: const CircularProgressIndicator(
                                         strokeWidth: 2.5,
                                         color: Colors.white,
                                       ),
                                     )
-                                  : const Text(
+                                  : Text(
                                       'Sign In',
                                       style: TextStyle(
-                                        fontSize: 16,
+                                        fontSize: isDesktop ? 18 : isTablet ? 17 : 16,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: 0.5,
                                       ),
@@ -354,13 +360,13 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   
-                  const SizedBox(height: 24),
+                  SizedBox(height: isDesktop ? 32 : isTablet ? 28 : 24),
                   
                   // Footer Text
                   Text(
                     '© 2025 UPASTHIT. All rights reserved.',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: isDesktop ? 14 : isTablet ? 13 : 12,
                       color: const Color(0xFF7D8897).withOpacity(0.8),
                     ),
                     textAlign: TextAlign.center,

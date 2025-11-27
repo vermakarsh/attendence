@@ -39,10 +39,34 @@ class _ProcessingPageState extends State<ProcessingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FB),
+      backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF7F9FB),
+      appBar: AppBar(
+        backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        elevation: 0,
+        centerTitle: true,
+        title: const Text(
+          'Processing',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF0A192F),
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back,
+            size: 24,
+            color: Color(0xFF0A192F),
+          ),
+          onPressed: () => context.pop(),
+        ),
+      ),
       body: Container(
-        color: const Color(0xFFF7F9FB),
+        color: isDark ? const Color(0xFF121212) : const Color(0xFFF7F9FB),
         child: SafeArea(
           child: Center(
             child: Padding(

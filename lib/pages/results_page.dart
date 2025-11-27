@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'dart:math';
 
 class ResultsPage extends StatefulWidget {
   const ResultsPage({super.key});
@@ -15,13 +16,43 @@ class _ResultsPageState extends State<ResultsPage> {
   @override
   void initState() {
     super.initState();
-    students = [
-      {'name': 'John Doe', 'rollNo': '001', 'status': 'Present', 'confidence': 98},
-      {'name': 'Jane Smith', 'rollNo': '002', 'status': 'Present', 'confidence': 96},
-      {'name': 'Mike Johnson', 'rollNo': '003', 'status': 'Absent', 'confidence': 0},
-      {'name': 'Sarah Williams', 'rollNo': '004', 'status': 'Present', 'confidence': 99},
-      {'name': 'Tom Brown', 'rollNo': '005', 'status': 'Present', 'confidence': 94},
+    students = _generateRandomStudentData();
+  }
+
+  List<Map<String, dynamic>> _generateRandomStudentData() {
+    final random = Random();
+    final studentNames = [
+      'Aarav Sharma', 'Priya Patel', 'Arjun Singh', 'Ananya Gupta', 'Rahul Kumar',
+      'Sneha Reddy', 'Vikas Verma', 'Ishita Joshi', 'Rohit Agarwal', 'Kavya Nair',
+      'Akash Mishra', 'Divya Iyer', 'Karan Malhotra', 'Pooja Saxena', 'Shyam Tiwari',
+      'Riya Kapoor', 'Nikhil Yadav', 'Shruti Bansal', 'Harsh Goel', 'Meera Jain',
+      'Aditya Shah', 'Neha Chouhan', 'Siddharth Roy', 'Tanvi Mehta', 'Varun Sinha',
+      'Anjali Pandey', 'Mohit Dubey', 'Swati Bhatt', 'Deepak Gupta', 'Sakshi Verma',
     ];
+
+    List<Map<String, dynamic>> generatedStudents = [];
+    
+    // Shuffle the names for randomness
+    final shuffledNames = List.from(studentNames)..shuffle(random);
+    
+    for (int i = 0; i < 30; i++) {
+      // Randomly determine if student is present (80% chance)
+      final isPresent = random.nextDouble() < 0.8;
+      
+      // Generate confidence between 90-100% for present students
+      final confidence = isPresent 
+          ? 90 + random.nextInt(11) // 90-100%
+          : 0;
+      
+      generatedStudents.add({
+        'name': shuffledNames[i],
+        'rollNo': (i + 1).toString().padLeft(3, '0'),
+        'status': isPresent ? 'Present' : 'Absent',
+        'confidence': confidence,
+      });
+    }
+    
+    return generatedStudents;
   }
 
   void _toggleAttendance(int index) {
@@ -109,6 +140,129 @@ class _ResultsPageState extends State<ResultsPage> {
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: Colors.grey[700],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  // Attendance Summary
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8F5E9),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFF4CAF50), width: 1),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.check_circle, color: Color(0xFF4CAF50), size: 16),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Present',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey[700],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${students.where((s) => s['status'] == 'Present').length}',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF4CAF50),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFEBEE),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFE84545), width: 1),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.cancel, color: Color(0xFFE84545), size: 16),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Absent',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey[700],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${students.where((s) => s['status'] == 'Absent').length}',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFE84545),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0F4F8),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFF0A192F), width: 1),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.percent, color: Color(0xFF0A192F), size: 16),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Rate',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey[700],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${((students.where((s) => s['status'] == 'Present').length / students.length) * 100).round()}%',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0A192F),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
